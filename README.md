@@ -35,8 +35,8 @@ The objective is to connect brains and circles using horizontal or vertical line
 - [x] Obstacle detection
 - [x] Segment intersection detection
 - [x] Initial unit tests
-- [ ] Recursive search
-- [ ] Backtracking solver
+- [x] Recursive search
+- [x] Backtracking solver
 - [ ] Minimum Remaining Values heuristic
 - [ ] Performance benchmarks
 - [ ] Interactive game interface
