@@ -1,6 +1,5 @@
 import { Position } from "./positions";
 
-
 export type NodeType = 'BRAIN' | 'CIRCLE';
 
 export interface GameNode {

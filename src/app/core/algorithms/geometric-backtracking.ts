@@ -2,36 +2,7 @@ import { Connection } from '../models/connection';
 import { GameNode } from '../models/game-node';
 import type { Segment } from '../models/segment';
 import { buildGraph } from './graph-builder';
-import { segmentsIntersect } from '../validators/intersections';
-
-function buildNodeIndex(nodes: GameNode[]): Map<string, GameNode> {
-  const nodeIndex = new Map<string, GameNode>();
-
-  for (const node of nodes) {
-    nodeIndex.set(node.id, node);
-  }
-  return nodeIndex;
-}
-
-function createSegment(
-  brainId: string,
-  circleId: string,
-  nodeIndex: Map<string, GameNode>,
-): Segment | null {
-  const brain = nodeIndex.get(brainId);
-  const circle = nodeIndex.get(circleId);
-  if (!brain || !circle) {
-    return null;
-  }
-  return {
-    start: brain.position,
-    end: circle.position,
-  };
-}
-
-function hasIntersection(candidate: Segment, selectedSegments: Segment[]): boolean {
-  return selectedSegments.some((segment) => segmentsIntersect(segment, candidate));
-}
+import { buildNodeIndex, createSegment, hasIntersection } from '../../shared/solver-utils';
 
 export function solveGeometric(nodes: GameNode[]): Connection[] | null {
   const brainCount = nodes.filter((node) => node.type === 'BRAIN').length;
