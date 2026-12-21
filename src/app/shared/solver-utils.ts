@@ -1,6 +1,6 @@
-import { GameNode } from "../core/models/game-node";
-import { Segment } from "../core/models/segment";
-import { segmentsIntersect } from "../core/validators/intersections";
+import { GameNode } from '../core/models/game-node';
+import { Segment } from '../core/models/segment';
+import { segmentsIntersect } from '../core/validators/intersections';
 
 export function buildNodeIndex(nodes: GameNode[]): Map<string, GameNode> {
   const nodeIndex = new Map<string, GameNode>();
@@ -29,4 +29,25 @@ export function createSegment(
 
 export function hasIntersection(candidate: Segment, selectedSegments: Segment[]): boolean {
   return selectedSegments.some((segment) => segmentsIntersect(segment, candidate));
+}
+
+export function getValidCandidates(
+  brainId: string,
+  graph: Map<string, string[]>,
+  nodeIndex: Map<string, GameNode>,
+  usedCircles: Set<string>,
+  selectedSegments: Segment[],
+): string[] {
+  const candidates = graph.get(brainId) ?? [];
+
+  return candidates.filter((circleId) => {
+    if (usedCircles.has(circleId)) {
+      return false;
+    }
+    const newSegment = createSegment(brainId, circleId, nodeIndex);
+    if (newSegment === null) {
+      return false;
+    }
+    return !hasIntersection(newSegment, selectedSegments);
+  });
 }
