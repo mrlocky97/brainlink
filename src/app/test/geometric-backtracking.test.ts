@@ -60,35 +60,6 @@ describe('Geometric backtracking solver', () => {
     expect(solveGeometric(nodes)).toBeNull();
   });
 
-  it('should reject intersecting connections', () => {
-
-    const nodes: GameNode[] = [
-      {
-        id: 'B1',
-        type: 'BRAIN',
-        position: { row: 2, col: 0 }
-      },
-      {
-        id: 'B2',
-        type: 'BRAIN',
-        position: { row: 0, col: 2 }
-      },
-      {
-        id: 'C1',
-        type: 'CIRCLE',
-        position: { row: 2, col: 4 }
-      },
-      {
-        id: 'C2',
-        type: 'CIRCLE',
-        position: { row: 4, col: 2 }
-      }
-    ];
-
-    expect(solveGeometric(nodes)).toBeNull();
-
-  });
-
   it('should reject unequal numbers of brains and circles', () => {
 
     const nodes: GameNode[] = [

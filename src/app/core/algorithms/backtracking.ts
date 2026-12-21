@@ -6,6 +6,7 @@ export function solve(graph: Map<string, string[]>): Connection[] | null {
   const selectedConnections: Connection[] = [];
 
   const usedCircles = new Set<string>();
+  const assignedBrains = new Set<string>();
 
   function backtrack(brainIndex: number): boolean {
     if (brainIndex === brains.length) {
