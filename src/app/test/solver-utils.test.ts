@@ -1,10 +1,11 @@
+import type { GameNode } from '../core/models/game-node';
+import type { Segment } from '../core/models/segment';
+
 import { describe, it, expect } from 'vitest';
 
 import { buildNodeIndex, getValidCandidates } from '../shared/solver-utils';
 
 import { buildGraph } from '../core/algorithms/graph-builder';
-import type { GameNode } from '../core/models/game-node';
-import type { Segment } from '../core/models/segment';
 
 describe('getValidCandidates', () => {
   const nodes: GameNode[] = [

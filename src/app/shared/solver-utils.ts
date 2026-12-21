@@ -1,5 +1,7 @@
-import { GameNode } from '../core/models/game-node';
-import { Segment } from '../core/models/segment';
+import type { GameNode } from '../core/models/game-node';
+import type { Segment } from '../core/models/segment';
+import type { SolverStats } from '../core/models/execution-statistics';
+
 import { segmentsIntersect } from '../core/validators/intersections';
 
 export function buildNodeIndex(nodes: GameNode[]): Map<string, GameNode> {
@@ -37,17 +39,35 @@ export function getValidCandidates(
   nodeIndex: Map<string, GameNode>,
   usedCircles: Set<string>,
   selectedSegments: Segment[],
+  stats?: SolverStats,
 ): string[] {
   const candidates = graph.get(brainId) ?? [];
 
   return candidates.filter((circleId) => {
+    if (stats) {
+      stats.candidatesEvaluated++;
+    }
     if (usedCircles.has(circleId)) {
+      if (stats) {
+        stats.prunedCandidates++;
+      }
       return false;
     }
     const newSegment = createSegment(brainId, circleId, nodeIndex);
     if (newSegment === null) {
+      if (stats) {
+        stats.prunedCandidates++;
+      }
       return false;
     }
-    return !hasIntersection(newSegment, selectedSegments);
+
+    if (hasIntersection(newSegment, selectedSegments)) {
+      if (stats) {
+        stats.prunedCandidates++;
+      }
+      return false;
+    }
+
+    return true;
   });
 }

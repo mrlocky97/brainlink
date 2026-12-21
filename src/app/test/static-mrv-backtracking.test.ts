@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { solveStaticMRV } from '../core/algorithms/static-mrv-backtracking';
 import type { GameNode } from '../core/models/game-node';
+
+import { describe, expect, it } from 'vitest';
+
+import { solveStaticMRV } from '../core/algorithms/static-mrv-backtracking';
 
 describe('Static MRV Solver', () => {
   it('should solve a simple board', () => {

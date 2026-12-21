@@ -1,5 +1,6 @@
+import type { Segment } from '../core/models/segment';
+
 import { describe, it, expect } from 'vitest';
-import { Segment } from '../core/models/segment';
 import { segmentsIntersect } from '../core/validators/intersections';
 
 describe('segmentsIntersect', () => {

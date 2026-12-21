@@ -1,14 +1,17 @@
 import type { Connection } from '../models/connection';
 import type { GameNode } from '../models/game-node';
 import type { Segment } from '../models/segment';
+import type { SolverStats } from '../models/execution-statistics';
+import type { SolverResult } from '../models/solver-result';
 
 import { buildGraph } from './graph-builder';
 import { selectNextBrain } from './mrv-heuristic';
 
 import { buildNodeIndex, createSegment } from '../../shared/solver-utils';
-import { BrainSelection } from '../models/brain-selection';
+import { createSolverStats } from '../../shared/solver-statistics';
 
-export function solveDynamicMRV(nodes: GameNode[]): Connection[] | null {
+
+export function solveDynamicMRV(nodes: GameNode[], stats?: SolverStats): Connection[] | null {
   const brainCount = nodes.filter((node) => node.type === 'BRAIN').length;
 
   const circleCount = nodes.filter((node) => node.type === 'CIRCLE').length;
@@ -27,6 +30,10 @@ export function solveDynamicMRV(nodes: GameNode[]): Connection[] | null {
   const selectedSegments: Segment[] = [];
 
   function backtrack(): boolean {
+    if (stats) {
+      stats.recursiveCalls++;
+      stats.maxDepth = Math.max(stats.maxDepth, assignedBrains.size);
+    }
     if (assignedBrains.size === brainCount) {
       return true;
     }
@@ -37,6 +44,7 @@ export function solveDynamicMRV(nodes: GameNode[]): Connection[] | null {
       assignedBrains,
       usedCircles,
       selectedSegments,
+      stats
     );
 
     if (!selection || selection.candidates.length === 0) {
@@ -65,6 +73,10 @@ export function solveDynamicMRV(nodes: GameNode[]): Connection[] | null {
         return true;
       }
 
+      if (stats) {
+        stats.backtracks++;
+      }
+
       assignedBrains.delete(brainId);
       usedCircles.delete(circleId);
       selectedConnections.pop();
@@ -75,4 +87,20 @@ export function solveDynamicMRV(nodes: GameNode[]): Connection[] | null {
   }
 
   return backtrack() ? selectedConnections : null;
+}
+
+export function solveDynamicMRVWithStats(
+  nodes: GameNode[]
+): SolverResult {
+  const stats: SolverStats = createSolverStats();
+  const start = performance.now();
+  const conections = solveDynamicMRV(nodes, stats);
+  const end = performance.now();
+  const executionTime = end - start;
+  stats.executionTimeMs = executionTime;
+  return {
+    solution: conections,
+    stats: stats,
+  };
+
 }

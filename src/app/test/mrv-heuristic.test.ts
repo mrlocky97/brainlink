@@ -1,8 +1,10 @@
+import type { Segment } from '../core/models/segment';
+import type { GameNode } from '../core/models/game-node';
+
 import { describe, it, expect } from 'vitest';
 import { orderBrainsByCandidates, selectNextBrain } from '../core/algorithms/mrv-heuristic';
-import { Segment } from '../core/models/segment';
+
 import { buildNodeIndex } from '../shared/solver-utils';
-import { GameNode } from '../core/models/game-node';
 
 describe('MRV heuristic', () => {
   it('should prioritize brains with fewer candidates', () => {

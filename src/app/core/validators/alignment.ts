@@ -1,4 +1,4 @@
-import { Position } from "../models/positions";
+import type { Position } from "../models/positions";
 
 
 export function isAligned(
