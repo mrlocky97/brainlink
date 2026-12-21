@@ -1,6 +1,8 @@
 import type { GameNode } from '../models/game-node';
 import type { Segment } from '../models/segment';
 import type { BrainSelection } from '../models/brain-selection';
+import type { SolverStats } from '../models/execution-statistics';
+
 import { getValidCandidates } from '../../shared/solver-utils';
 
 export function orderBrainsByCandidates(graph: Map<string, string[]>): string[] {
@@ -21,6 +23,7 @@ export function selectNextBrain(
   assignedBrains: Set<string>,
   usedCircles: Set<string>,
   selectedSegments: Segment[],
+  stats?: SolverStats,
 ): BrainSelection | null {
   let best: BrainSelection | null = null;
 
@@ -34,6 +37,7 @@ export function selectNextBrain(
       nodeIndex,
       usedCircles,
       selectedSegments,
+      stats,
     );
     if (newValidCandidates.length === 0) {
       return {

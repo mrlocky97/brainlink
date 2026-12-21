@@ -1,11 +1,16 @@
-import { buildNodeIndex, createSegment, hasIntersection } from '../../shared/solver-utils';
-import { Connection } from '../models/connection';
-import { GameNode } from '../models/game-node';
-import { Segment } from '../models/segment';
-import { buildGraph } from './graph-builder';
-import { orderBrainsByCandidates } from './mrv-heuristic';
+import type { Connection } from '../models/connection';
+import type { GameNode } from '../models/game-node';
+import type { Segment } from '../models/segment';
+import type { SolverStats } from '../models/execution-statistics';
+import type { SolverResult } from '../models/solver-result';
 
-export function solveStaticMRV(nodes: GameNode[]): Connection[] | null {
+import { orderBrainsByCandidates } from './mrv-heuristic';
+import { buildGraph } from './graph-builder';
+
+import { createSolverStats } from '../../shared/solver-statistics';
+import { buildNodeIndex, createSegment, hasIntersection } from '../../shared/solver-utils';
+
+export function solveStaticMRV(nodes: GameNode[], stats?: SolverStats): Connection[] | null {
   const brainCount = nodes.filter((node) => node.type === 'BRAIN').length;
   const circleCount = nodes.filter((node) => node.type === 'CIRCLE').length;
 
@@ -23,6 +28,11 @@ export function solveStaticMRV(nodes: GameNode[]): Connection[] | null {
   const selectedSegments: Segment[] = [];
 
   function backtrack(brainIndex: number): boolean {
+    if (stats) {
+      stats.recursiveCalls++;
+      stats.maxDepth = Math.max(stats.maxDepth, brainIndex);
+    }
+
     if (brainIndex === brains.length) {
       return true;
     }
@@ -36,15 +46,28 @@ export function solveStaticMRV(nodes: GameNode[]): Connection[] | null {
     const candidates = graph.get(brainId) ?? [];
 
     for (const circleId of candidates) {
+      if (stats) {
+        stats.candidatesEvaluated++;
+      }
+
       if (usedCircles.has(circleId)) {
+        if (stats) {
+          stats.prunedCandidates++;
+        }
         continue;
       }
       const newSegment = createSegment(brainId, circleId, nodeIndex);
 
       if (newSegment === null) {
+        if (stats) {
+          stats.prunedCandidates++;
+        }
         continue;
       }
       if (hasIntersection(newSegment, selectedSegments)) {
+        if (stats) {
+          stats.prunedCandidates++;
+        }
         continue;
       }
 
@@ -59,6 +82,11 @@ export function solveStaticMRV(nodes: GameNode[]): Connection[] | null {
       if (backtrack(brainIndex + 1)) {
         return true;
       }
+
+      if (stats) {
+        stats.backtracks++;
+      }
+
       usedCircles.delete(circleId);
       selectedConnections.pop();
       selectedSegments.pop();
@@ -67,4 +95,26 @@ export function solveStaticMRV(nodes: GameNode[]): Connection[] | null {
   }
 
   return backtrack(0) ? selectedConnections : null;
+}
+
+export function solveStaticMRVWithStats(nodes: GameNode[]): SolverResult {
+  // TODO 1: Inicializar estadísticas.
+  const stats: SolverStats = createSolverStats();
+
+  // TODO 2: Registrar el tiempo inicial.
+  const start = performance.now();
+
+  // TODO 3: Ejecutar solveStaticMRV().
+  const conections = solveStaticMRV(nodes, stats);
+
+  // TODO 4: Almacenar el tiempo transcurrido.
+  const end = performance.now();
+  const executionTime = end - start;
+
+  // TODO 5: Devolver solución y estadísticas.
+  stats.executionTimeMs = executionTime;
+  return {
+    solution: conections,
+    stats: stats,
+  };
 }

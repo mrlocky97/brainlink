@@ -1,6 +1,7 @@
+import type { GameNode } from '../core/models/game-node';
+
 import { describe, it, expect } from 'vitest';
 import { solveGeometric } from '../core/algorithms/geometric-backtracking';
-import type { GameNode } from '../core/models/game-node';
 
 describe('Geometric backtracking solver', () => {
   it('should solve a simple board', () => {

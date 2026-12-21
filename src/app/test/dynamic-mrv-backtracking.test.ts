@@ -1,18 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { solveDynamicMRV } from '../core/algorithms/dynamic-mrv-backtracking';
 import type { GameNode } from '../core/models/game-node';
 
-describe('Dynamic MRV Solver', () => {
+import { describe, expect, it } from 'vitest';
+import {
+  solveDynamicMRV,
+  solveDynamicMRVWithStats,
+} from '../core/algorithms/dynamic-mrv-backtracking';
 
+describe('Dynamic MRV Solver', () => {
   it('should solve a simple board', () => {
     const nodes: GameNode[] = [
       { id: 'B1', type: 'BRAIN', position: { row: 0, col: 0 } },
       { id: 'C1', type: 'CIRCLE', position: { row: 0, col: 2 } },
     ];
 
-    expect(solveDynamicMRV(nodes)).toEqual([
-      { brainId: 'B1', circleId: 'C1' },
-    ]);
+    expect(solveDynamicMRV(nodes)).toEqual([{ brainId: 'B1', circleId: 'C1' }]);
   });
 
   it('should prioritize the most constrained brain', () => {
@@ -67,9 +68,7 @@ describe('Dynamic MRV Solver', () => {
   });
 
   it('should reject unequal numbers of brains and circles', () => {
-    const nodes: GameNode[] = [
-      { id: 'B1', type: 'BRAIN', position: { row: 0, col: 0 } },
-    ];
+    const nodes: GameNode[] = [{ id: 'B1', type: 'BRAIN', position: { row: 0, col: 0 } }];
 
     expect(solveDynamicMRV(nodes)).toBeNull();
   });
@@ -78,4 +77,22 @@ describe('Dynamic MRV Solver', () => {
     expect(solveDynamicMRV([])).toEqual([]);
   });
 
+  it('should track dynamic MRV candidate evaluations', () => {
+    const nodes: GameNode[] = [
+      { id: 'B1', type: 'BRAIN', position: { row: 0, col: 0 } },
+      { id: 'B2', type: 'BRAIN', position: { row: 4, col: 2 } },
+      { id: 'C1', type: 'CIRCLE', position: { row: 0, col: 2 } },
+      { id: 'C2', type: 'CIRCLE', position: { row: 2, col: 0 } },
+    ];
+
+    const result = solveDynamicMRVWithStats(nodes);
+
+    expect(result.solution).toHaveLength(2);
+    expect(result.stats.recursiveCalls).toBe(3);
+    expect(result.stats.candidatesEvaluated).toBe(5);
+    expect(result.stats.backtracks).toBe(0);
+    expect(result.stats.prunedCandidates).toBe(1);
+    expect(result.stats.maxDepth).toBe(2);
+    expect(result.stats.executionTimeMs).toBeGreaterThanOrEqual(0);
+  });
 });

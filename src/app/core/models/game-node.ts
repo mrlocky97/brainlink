@@ -1,4 +1,4 @@
-import { Position } from "./positions";
+import type { Position } from "./positions";
 
 export type NodeType = 'BRAIN' | 'CIRCLE';
 

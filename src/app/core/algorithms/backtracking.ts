@@ -1,4 +1,4 @@
-import { Connection } from '../models/connection';
+import type { Connection } from '../models/connection';
 
 export function solve(graph: Map<string, string[]>): Connection[] | null {
   const brains = Array.from(graph.keys());
